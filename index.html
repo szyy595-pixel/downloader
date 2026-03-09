@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SZYY Downloader Pro</title>
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="SZYY DL">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2584/2584687.png">
+    <meta name="theme-color" content="#0f172a">
+
+    <style>
+        /* --- CSS INTERNAL --- */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: #1e293b;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            margin-bottom: 2rem;
+            border: 1px solid #334155;
+        }
+
+        h1 { font-size: 1.5rem; margin-bottom: 1rem; color: #38bdf8; text-shadow: 0 0 10px rgba(56, 189, 248, 0.3); }
+
+        .platform-tabs {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 1.5rem;
+            gap: 5px;
+        }
+
+        .tab {
+            padding: 8px 12px;
+            background: #334155;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: 0.3s;
+            border: 1px solid transparent;
+            flex: 1;
+        }
+
+        .tab.active {
+            background: #38bdf8;
+            color: #0f172a;
+            font-weight: bold;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 1rem;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #475569;
+            background: #334155;
+            color: white;
+            outline: none;
+        }
+
+        .util-btn {
+            background: #475569;
+            border: none;
+            color: white;
+            padding: 0 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        button#btnAction {
+            width: 100%;
+            padding: 12px;
+            background-color: #38bdf8;
+            border: none;
+            border-radius: 6px;
+            color: #0f172a;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button#btnAction:disabled { background-color: #475569; cursor: not-allowed; }
+
+        .progress-container {
+            display: none;
+            width: 100%;
+            background-color: #334155;
+            border-radius: 10px;
+            margin-top: 1.5rem;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 15px;
+            background-color: #38bdf8;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: bold;
+            color: #0f172a;
+        }
+
+        #result { margin-top: 1rem; min-height: 50px; }
+
+        /* --- ABOUT SECTION --- */
+        .about-section {
+            max-width: 450px;
+            width: 100%;
+            background: #1e293b;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: left;
+            border-left: 4px solid #38bdf8;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        .about-section h2 { font-size: 1.2rem; color: #38bdf8; margin-top: 0; }
+        .about-section p { font-size: 0.85rem; color: #94a3b8; line-height: 1.5; }
+        .features-list { list-style: none; padding: 0; font-size: 0.8rem; color: #cbd5e1; }
+        .features-list li::before { content: "✔"; color: #22c55e; margin-right: 8px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>SZYY Downloader</h1>
+
+        <div class="platform-tabs">
+            <div class="tab active" onclick="setPlatform('TikTok', this)">TikTok</div>
+            <div class="tab" onclick="setPlatform('Instagram', this)">Instagram</div>
+            <div class="tab" onclick="setPlatform('Facebook', this)">Facebook</div>
+            <div class="tab" onclick="setPlatform('YouTube', this)">YouTube</div>
+        </div>
+
+        <div class="input-group">
+            <input type="text" id="videoUrl" placeholder="Tempel link TikTok...">
+            <button class="util-btn" onclick="pasteUrl()">Paste</button>
+            <button class="util-btn" style="background: #991b1b;" onclick="clearUrl()">X</button>
+        </div>
+
+        <button onclick="handleDownload()" id="btnAction">Ambil Video TikTok</button>
+
+        <div class="progress-container" id="progCont">
+            <div class="progress-bar" id="progBar">0%</div>
+        </div>
+
+        <div id="result">
+            <p id="status" style="color: #94a3b8;">Hasil download akan otomatis masuk ke Chrome.</p>
+        </div>
+    </div>
+
+    <div class="about-section">
+        <h2>Tentang Project</h2>
+        <p>Alat simpel buat kamu yang hobi simpan video sosmed tanpa ribet dan tanpa watermark.</p>
+        <ul class="features-list">
+            <li>Multi-platform sosmed terpopuler.</li>
+            <li>Otomatis masuk folder Download Chrome & Galeri.</li>
+            <li>Backup server (Anti-Gagal).</li>
+            <li>Bisa dipasang di Home Screen HP.</li>
+        </ul>
+        <p style="font-size: 0.7rem; border-top: 1px solid #475569; padding-top: 10px; margin-top: 15px;">
+            Developed with ❤️ by <b>Sidiq (SZYY_404)</b>
+        </p>
+    </div>
+
+    <script>
+        let currentPlatform = "TikTok";
+
+        function setPlatform(name, element) {
+            currentPlatform = name;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            element.classList.add('active');
+            document.getElementById('videoUrl').placeholder = `Tempel link ${name}...`;
+            document.getElementById('btnAction').innerText = `Ambil Video ${name}`;
+        }
+
+        async function pasteUrl() {
+            try {
+                const text = await navigator.clipboard.readText();
+                document.getElementById('videoUrl').value = text;
+            } catch (err) {
+                alert("Klik izinkan akses clipboard di browser ya.");
+            }
+        }
+
+        function clearUrl() {
+            document.getElementById('videoUrl').value = "";
+            document.getElementById('progCont').style.display = 'none';
+            document.getElementById('result').innerHTML = '<p id="status" style="color: #94a3b8;">Siap unduh lagi.</p>';
+        }
+
+        function triggerDownload(url, filename) {
+            const a = document.createElement('a');
+            a.href = url;
+            a.setAttribute('download', filename);
+            a.target = '_self';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        async function handleDownload() {
+            const urlInput = document.getElementById('videoUrl').value.trim();
+            const resultDiv = document.getElementById('result');
+            const btnAction = document.getElementById('btnAction');
+            const progCont = document.getElementById('progCont');
+            const progBar = document.getElementById('progBar');
+
+            if (!urlInput) return alert("Link-nya belum ada, Diq!");
+
+            resultDiv.innerHTML = "";
+            progCont.style.display = 'block';
+            progBar.style.width = '10%';
+            progBar.innerText = '10%';
+            btnAction.disabled = true;
+
+            const apiList = [
+                `https://api.tiklydown.eu.org/api/download?url=${encodeURIComponent(urlInput)}`,
+                `https://api.v1.nandayo.my.id/api/download/allinone?url=${encodeURIComponent(urlInput)}`
+            ];
+
+            let success = false;
+
+            for (let i = 0; i < apiList.length; i++) {
+                try {
+                    progBar.style.width = (40 + (i * 30)) + '%';
+                    progBar.innerText = (40 + (i * 30)) + '%';
+
+                    const response = await fetch(apiList[i]);
+                    if (!response.ok) throw new Error();
+                    
+                    const data = await response.json();
+                    let dlUrl = "";
+
+                    if (data.video && (data.video.noWatermark || data.video.url)) dlUrl = data.video.noWatermark || data.video.url;
+                    else if (data.result && data.result.url) dlUrl = data.result.url;
+                    else if (data.url) dlUrl = data.url;
+
+                    if (dlUrl) {
+                        progBar.style.width = '100%';
+                        progBar.innerText = '100%';
+                        triggerDownload(dlUrl, `SZYY_DL_${Date.now()}.mp4`);
+                        resultDiv.innerHTML = `<p style="color: #22c55e;">✅ Selesai! Cek Galeri HP-mu.</p>`;
+                        success = true;
+                        break;
+                    }
+                } catch (e) {
+                    console.log("Coba server lain...");
+                }
+            }
+
+            if (!success) {
+                progCont.style.display = 'none';
+                resultDiv.innerHTML = '<p style="color: #ef4444;">❌ Server lagi capek, coba link lain Diq.</p>';
+            }
+            btnAction.disabled = false;
+        }
+    </script>
+</body>
+</html>
